@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò Chơi Từ Vựng Tiếng Anh 12 (Global Success Unit 1)</title>
+    <style>
+        /* CSS cho giao diện trò chơi */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #e9ecef;
+            margin: 0;
+            padding: 20px;
+        }
+        .quiz-container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 650px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            color: #007bff;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 15px;
+            font-weight: 700;
+        }
+        .question-box {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #dee2e6;
+        }
+        .question-text {
+            font-size: 1.25em;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #343a40;
+            display: flex;
+            align-items: center;
+        }
+        .speaker-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 32px;
+            color: #28a745;
+            margin-left: 15px;
+            transition: transform 0.2s;
+            line-height: 1;
+        }
+        .speaker-btn:hover {
+            color: #218838;
+            transform: scale(1.1);
+        }
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .option-btn {
+            background-color: #f0f0f0;
+            border: 2px solid #ced4da;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+        .option-btn:hover:not(.disabled) {
+            background-color: #e2e6ea;
+            border-color: #007bff;
+        }
+        .correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+            font-weight: bold;
+        }
+        .incorrect {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        #result-box {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        #next-btn {
+            display: none;
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1em;
+            margin-top: 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #next-btn:hover {
+            background-color: #0056b3;
+        }
+        #score-display {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            color: #007bff;
+            font-weight: 700;
+        }
+        #final-result {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>🎧 Nghe & Chọn: Từ Vựng Tiếng Anh 12 (Unit 1)</h1>
+    <div id="score-display">Điểm: 0 / 0</div>
+
+    <div class="question-box">
+        <div class="question-text">
+            <span id="question-number"></span>. 
+            <span id="question-prompt"></span>
+            <button id="speaker-btn" class="speaker-btn" onclick="speakWord()">🔊</button>
+        </div>
+        <div style="font-style: italic; color: #555;">(Bấm vào biểu tượng loa để nghe phát âm)</div>
+    </div>
+
+    <div id="options-container" class="options-container">
+        </div>
+
+    <div id="result-box"></div>
+    <button id="next-btn" onclick="nextQuestion()">Câu Tiếp Theo →</button>
+    <div id="final-result" style="display: none;"></div>
+</div>
+
+<script>
+    // Dữ liệu từ vựng lớp 12 - Global Success Unit 1
+    const quizData = [
+        {
+            word: "admire",
+            meaning: "ngưỡng mộ",
+            question: "Nghe từ và chọn nghĩa tiếng Việt đúng:",
+            options: ["tham gia", "ngưỡng mộ", "chẩn đoán", "bác sĩ phẫu thuật"],
+            correctIndex: 1
+        },
+        {
+            word: "volunteer",
+            meaning: "tình nguyện viên/tình nguyện",
+            question: "Nghe từ và chọn từ hoàn thành câu: 'She decided to [____] for the charity event.'",
+            options: ["achievement", "adopt", "volunteer", "enemy"],
+            correctIndex: 2
+        },
+        {
+            word: "surgeon",
+            meaning: "bác sĩ phẫu thuật",
+            question: "Nghe từ và chọn nghĩa tiếng Việt đúng:",
+            options: ["nhật ký", "bác sĩ phẫu thuật", "quân đội", "y học"],
+            correctIndex: 1
+        },
+        {
+            word: "resistance war",
+            meaning: "cuộc kháng chiến",
+            question: "Nghe cụm từ và chọn nghĩa tiếng Việt đúng:",
+            options: ["cuộc thi hùng biện", "cuộc kháng chiến", "lòng quyết tâm", "thành tựu"],
+            correctIndex: 1
+        },
+        {
+            word: "field hospital",
+            meaning: "bệnh viện dã chiến",
+            question: "Nghe cụm từ và chọn nghĩa tiếng Việt đúng:",
+            options: ["bệnh viện đa khoa", "phòng khám tư nhân", "bệnh viện dã chiến", "bệnh viện nhi"],
+            correctIndex: 2
+        },
+        {
+            word: "achievement",
+            meaning: "thành tựu, thành tích",
+            question: "Nghe từ và chọn từ đồng nghĩa với 'thành tích' (n):",
+            options: ["diary", "youth", "achievement", "account"],
+            correctIndex: 2
+        },
+        {
+            word: "devote",
+            meaning: "cống hiến",
+            question: "Nghe từ và chọn từ thích hợp điền vào chỗ trống: 'He chose to [____] his time to teaching poor children.'",
+            options: ["attend", "devote", "drop out", "bond"],
+            correctIndex: 1
+        },
+        {
+            word: "cutting-edge",
+            meaning: "tiên tiến, hiện đại",
+            question: "Nghe từ và chọn nghĩa tiếng Việt đúng:",
+            options: ["cổ điển", "lỗi thời", "tiên tiến, hiện đại", "mềm dẻo"],
+            correctIndex: 2
+        },
+        {
+            word: "genius",
+            meaning: "thiên tài",
+            question: "Nghe từ và chọn từ hoàn thành câu: 'Steve Jobs was considered a [____] in technology.'",
+            options: ["soldier", "surgeon", "youth", "genius"],
+            correctIndex: 3
+        },
+        {
+            word: "determination",
+            meaning: "lòng quyết tâm",
+            question: "Nghe từ và chọn nghĩa tiếng Việt đúng:",
+            options: ["di sản", "lòng quyết tâm", "tầm nhìn", "sự kiện"],
+            correctIndex: 1
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    const totalQuestions = quizData.length;
+
+    const questionNumberElement = document.getElementById('question-number');
+    const questionPromptElement = document.getElementById('question-prompt');
+    const optionsContainer = document.getElementById('options-container');
+    const resultBox = document.getElementById('result-box');
+    const nextButton = document.getElementById('next-btn');
+    const scoreDisplay = document.getElementById('score-display');
+    const finalResultDiv = document.getElementById('final-result');
+
+    // Hàm phát âm từ (sử dụng API Text-to-Speech của trình duyệt)
+    function speakWord() {
+        const wordToSpeak = quizData[currentQuestionIndex].word;
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(wordToSpeak);
+            // Thiết lập ngôn ngữ tiếng Anh để phát âm chuẩn hơn
+            utterance.lang = 'en-US'; 
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert('Trình duyệt của bạn không hỗ trợ chức năng Text-to-Speech.');
+        }
+    }
+
+    // Hàm tải câu hỏi
+    function loadQuestion() {
+        if (currentQuestionIndex >= totalQuestions) {
+            showFinalResult();
+            return;
+        }
+
+        const currentQuestion = quizData[currentQuestionIndex];
+        
+        // Hiển thị số câu hỏi và nội dung câu hỏi
+        questionNumberElement.textContent = `${currentQuestionIndex + 1}`;
+        questionPromptElement.innerHTML = `${currentQuestion.question} **${currentQuestion.word.toUpperCase()}**`;
+        
+        // Xóa đáp án cũ và thêm đáp án mới
+        optionsContainer.innerHTML = '';
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.innerHTML = option;
+            button.onclick = () => checkAnswer(index, currentQuestion.correctIndex, button);
+            optionsContainer.appendChild(button);
+        });
+
+        resultBox.textContent = '';
+        resultBox.style.backgroundColor = 'transparent';
+        nextButton.style.display = 'none';
+        updateScoreDisplay();
+        finalResultDiv.style.display = 'none';
+    }
+
+    // Hàm kiểm tra đáp án
+    function checkAnswer(selectedIndex, correctIndex, selectedButton) {
+        const allOptions = optionsContainer.querySelectorAll('.option-btn');
+        
+        // Tắt chức năng bấm các nút khác
+        allOptions.forEach(btn => btn.classList.add('disabled'));
+
+        if (selectedIndex === correctIndex) {
+            selectedButton.classList.add('correct');
+            resultBox.textContent = '✅ Chính xác! Giỏi lắm.';
+            resultBox.style.backgroundColor = '#d4edda';
+            score++;
+        } else {
+            selectedButton.classList.add('incorrect');
+            // Đánh dấu đáp án đúng
+            allOptions[correctIndex].classList.add('correct');
+            resultBox.textContent = `❌ Sai rồi. Đáp án đúng là: ${quizData[currentQuestionIndex].options[correctIndex]} (${quizData[currentQuestionIndex].meaning}).`;
+            resultBox.style.backgroundColor = '#f8d7da';
+        }
+
+        nextButton.style.display = 'block';
+        updateScoreDisplay();
+    }
+
+    // Hàm chuyển sang câu hỏi tiếp theo
+    function nextQuestion() {
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+
+    // Cập nhật hiển thị điểm
+    function updateScoreDisplay() {
+        scoreDisplay.textContent = `Điểm: ${score} / ${currentQuestionIndex}`;
+    }
+
+    // Hiển thị kết quả cuối cùng
+    function showFinalResult() {
+        document.querySelector('.question-box').style.display = 'none';
+        optionsContainer.style.display = 'none';
+        resultBox.style.display = 'none';
+
+        finalResultDiv.style.display = 'block';
+        finalResultDiv.innerHTML = `
+            🎉 **CHÚC MỪNG!** Bạn đã hoàn thành trò chơi.<br><br>
+            Kết quả cuối cùng của bạn là: **${score} / ${totalQuestions}** câu đúng.<br>
+            Hãy thử lại để đạt điểm tuyệt đối nhé!
+        `;
+    }
+
+    // Bắt đầu trò chơi
+    loadQuestion();
+</script>
+
+</body>
+</html>
